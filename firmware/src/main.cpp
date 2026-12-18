@@ -13,6 +13,7 @@ constexpr float h = 0.48f;
 constexpr float MAX_PSI = 24.0f;
 constexpr float MAX_SPEED = 8.0f;
 constexpr uint16_t MOTOR_UPDATE_MS = 10U;
+constexpr uint16_t ENCODER_UPDATE_MS = 5U;
 constexpr uint16_t PWM_TIMER_COMPARE = 15U;
 constexpr uint16_t PWM_MAX_VALUE = 255U;
 
@@ -38,5 +39,5 @@ void loop()
   {
     driveByAngle(radians(angle), speed);
   }
-  updateEncoders();
+  updateEncoders(ENCODER_UPDATE_MS);
 }

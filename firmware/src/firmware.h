@@ -18,5 +18,7 @@ void driveByAngle(float V_angle, float speed);
 bool readSerial(float &angle, float &speed);
 
 void setupEncoders();
-void updateEncoders(float dt);
-void updatePID(float dt);
+void updateEncoders(uint16_t intervalMs);
+// Скорости в одинаковых единицах, dt в секундах, результат — ШИМ.
+int updatePID(byte motor, float target, float measured, float dt,
+              float kp, float ki, float kd);

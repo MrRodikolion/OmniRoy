@@ -69,14 +69,20 @@ float readPVM(byte encoder)
   return rmp;
 }
 
-void updateEncoders()
+void updateEncoders(uint16_t intervalMs)
 {
+  static unsigned long lastUpdate = 0;
+  const unsigned long now = millis();
+  if (now - lastUpdate < intervalMs)
+    return;
+  lastUpdate = now;
+
   for (byte i = 0; i < 4; ++i)
   {
     float rmp = readPVM(i);
     if (isnan(rmp))
     {
-      return;
+      continue;
     }
 
     Serial.print(">RMP_");
