@@ -1,62 +1,31 @@
 # OmniRoy
 
-OmniRoy is a four-wheel mecanum robot project. Firmware for the Arduino Nano
-and the Java application intended for the onboard single-board computer are
-kept as separate buildable projects.
+Всенаправленная мобильная платформа на четырёх колёсах Mecanum для экспериментов с роевой робототехникой. Arduino Nano управляет моторами; для бортового компьютера разрабатывается отдельное приложение на Java.
 
-## Repository layout
+![Реальный прототип OmniRoy на стенде](omniroy-prototype.jpg)
 
-```text
-firmware/       Arduino Nano firmware and PlatformIO configuration
-sbc-app/        Java application for the Linux single-board computer
-docs/           Architecture, kinematics, communication protocol, references
-scripts/        Deployment and serial-monitor helpers
-```
+*Кадр стендового испытания прототипа.*
 
-The root `.vscode/` folder contains repository-level VS Code recommendations.
-PlatformIO-specific generated files and build output belong under `firmware/`.
+## Ветки
 
-## Build and test
+| Ветка | Что в ней |
+| --- | --- |
+| [`main`](https://github.com/MrRodikolion/OmniRoy/tree/main) | Основная ветка: прошивка Nano и начальный каркас Java-приложения. |
+| [`dettest`](https://github.com/MrRodikolion/OmniRoy/tree/dettest) | Экспериментальная прошивка с отдельными модулями моторов, энкодеров, UART и PID. Также есть Java-управление с клавиатуры. |
+| [`new`](https://github.com/MrRodikolion/OmniRoy/tree/new) | Версия до разбиения прошивки на модули. Здесь уже есть Java-управление WASD и код для UART. |
+| [`aislop`](https://github.com/MrRodikolion/OmniRoy/tree/aislop) | Ранняя реорганизация проекта: прошивка и Java вынесены в отдельные каталоги. |
+| [`ltrying`](https://github.com/MrRodikolion/OmniRoy/tree/ltrying) | Ранний черновик алгоритма управления моторами. |
 
-Build the firmware with PlatformIO Core:
+В `new` и `dettest` окно WASD пока выводит команды только в консоль. Передача на Arduino в приложении не включена.
+
+## Сборка
 
 ```sh
 pio run --project-dir firmware
-```
-
-Run the Java tests and package the application with Maven:
-
-```sh
 mvn -f sbc-app/pom.xml test package
 ```
 
-The executable JAR is written to `sbc-app/target/omniroy-sbc-controller.jar`.
-The project targets Java 17. On the SBC, use a runtime compatible with its CPU
-architecture and Linux distribution.
+Прошивка лежит в [`firmware/`](firmware), приложение на Java 17 — в [`sbc-app/`](sbc-app), вспомогательные команды — в [`scripts/`](scripts). Команды для Arduino передаются через UART на 115200 бод в формате `угол,скорость`.
 
-## Hardware communication
+[Отчёт по OmniRoy (PDF)](omniroy-report.pdf)
 
-The current Nano firmware accepts one UART line at `115200` baud in
-`angle,speed` format. See [docs/api-protocol.md](docs/api-protocol.md) before
-changing either side of the interface.
-
-## Deployment helpers
-
-Deploy the JAR over SSH with `SBC_TARGET` set to `user@host`:
-
-```sh
-SBC_TARGET=user@robot-sbc bash scripts/deploy-to-sbc.sh
-```
-
-Read a Linux serial device at the firmware baud rate:
-
-```sh
-bash scripts/monitor-serial.sh /dev/ttyUSB0
-```
-
-The deployment script requires SSH and rsync. The serial monitor requires
-permission to access the selected device.
-
-The optional `scripts/joystick_controller.py` is a desktop Python controller
-that uses pygame and pyserial. Its serial port is currently set to `COM8` in
-the script.
